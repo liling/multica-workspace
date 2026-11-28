@@ -160,3 +160,9 @@ bash tests/container-smoke.sh multica-workspace:local
 
 `tests/image-contract.sh` 会确保 GitHub Release 下载只存在于 bootstrap Dockerfile，服务器侧 Dockerfile 使用 TUNA/npmmirror，并保留 UID 1000、sudo、healthcheck 与 supervisor 运行契约。
 `tests/container-smoke.sh` 会在 `--network none` 中断言 GitNexus doctor 的 FTS/VECTOR `available` 与 `load-only`，用 Codex `0.172.0` app-server 的 `skills/list` 和 `mcpServerStatus/list`/`mcpServer/tool/call` 验证 12 项 Skills 从实际 `~/.agents/skills/` 路径发现及真实 Codex MCP 调用；它也会对含 caller→callee 的索引逐项检查 MCP query/context/impact，并通过 Hermes MCP SDK 验证本地 `add` 工具。Codex 持久卷场景连续运行两次配置 smoke，以确认用户配置和技能不被覆盖。双架构最终 workspace、真实 Docker 生命周期及运行时 E2E 留作部署后验证。
+
+## 清理 GHCR 历史 bootstrap 镜像
+
+在仓库 [Actions → Cleanup Bootstrap Images](https://github.com/liling/multica-workspace/actions/workflows/cleanup-bootstrap.yml) 中手动运行，分支选 `main`。默认 `preview` 仅输出候选清单，不删除；确认没有部署使用旧标签或候选 digest 后，再运行并选择 `delete`。也可使用 `gh workflow run cleanup-bootstrap.yml --ref main -f mode=preview`，查看结果后改为 `mode=delete`。
+
+仅处理 `liling/multica-workspace-bootstrap`：保留全部纯 CLI 版本标签（如 `0.13.0`），仅清理超过一天的旧 `*-hermes-*` 版本及不再被引用的无标签镜像，在符合年龄条件的无标签候选中额外保留最新两个。使用固定 commit 的 manifest-aware cleanup action 保护保留镜像引用的 AMD64、ARM64 子 manifest 和关联 attestations；不主动删除损坏或部分缺失的 tagged image。清理与本仓库发布共用并发组，不同时执行；不要在清理期间从其他渠道推送该包。工作流不设定时任务，不自动删除。若返回 403，请在包的 Settings → Manage Actions access 确认本仓库有 Admin 权限。旧 digest 被删除后不能保证继续用于回滚，请提前保留最终镜像或必要的独立版本标签。

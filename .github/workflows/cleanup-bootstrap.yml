@@ -1,0 +1,43 @@
+name: Cleanup Bootstrap Images
+
+"on":
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Preview first; select delete only after reviewing the plan.
+        type: choice
+        options:
+          - preview
+          - delete
+        default: preview
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  cleanup:
+    if: github.repository == 'liling/multica-workspace' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: bootstrap-registry
+      cancel-in-progress: false
+    steps:
+      - name: Clean obsolete bootstrap image versions
+        # Pin the reviewed v1 implementation; it follows multi-arch and attestation references.
+        uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b
+        with:
+          owner: liling
+          package: multica-workspace-bootstrap
+          use-regex: true
+          delete-tags: '^[0-9]+\.[0-9]+\.[0-9]+-hermes-.+$'
+          exclude-tags: '^[0-9]+\.[0-9]+\.[0-9]+$'
+          keep-n-untagged: 2
+          older-than: 1 day
+          delete-ghost-images: false
+          delete-partial-images: false
+          delete-orphaned-images: false
+          validate: true
+          dry-run: ${{ inputs.mode != 'delete' }}
