@@ -34,8 +34,8 @@ jobs:
           use-regex: true
           delete-tags: '^[0-9]+\.[0-9]+\.[0-9]+-hermes-.+$'
           exclude-tags: '^(latest|[0-9]+\.[0-9]+\.[0-9]+)$'
-          keep-n-untagged: 2
-          older-than: 1 day
+          # Delete untagged top-level manifests and their unshared children.
+          delete-untagged: true
           delete-ghost-images: false
           delete-partial-images: false
           delete-orphaned-images: false
