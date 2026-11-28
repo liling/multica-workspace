@@ -87,6 +87,7 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Inspect published multi-arch image
+        shell: bash
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           docker buildx imagetools inspect \
