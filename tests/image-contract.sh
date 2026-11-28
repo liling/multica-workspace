@@ -13,6 +13,8 @@ grep -Fq 'ARG BOOTSTRAP_IMAGE=' "$dockerfile"
 grep -Fq 'https://mirrors.tuna.tsinghua.edu.cn/debian' "$dockerfile"
 grep -Fq 'https://mirrors.tuna.tsinghua.edu.cn/debian-security' "$dockerfile"
 grep -Fq 'https://mirrors.tuna.tsinghua.edu.cn/nodejs-release' "$dockerfile"
+grep -Fq '/latest-v26.x' "$dockerfile"
+grep -Fxq 'FROM node:26-trixie-slim AS gitnexus' "$bootstrap"
 grep -Fq 'https://pypi.tuna.tsinghua.edu.cn/simple' "$dockerfile"
 grep -Fq 'https://registry.npmmirror.com' "$dockerfile"
 

@@ -127,14 +127,14 @@ RUN apt-get update \
     && fc-cache -f \
     && rm -rf /var/lib/apt/lists/*
 
-# Install the latest Node 24 patch release from TUNA for the current architecture.
+# Install the latest Node 26 patch release from TUNA for the current architecture.
 RUN set -eux; \
     case "$(dpkg --print-architecture)" in \
       amd64) NODE_ARCH=x64 ;; \
       arm64) NODE_ARCH=arm64 ;; \
       *) echo "Unsupported Node architecture: $(dpkg --print-architecture)" >&2; exit 2 ;; \
     esac; \
-    NODE_BASE="${NODE_MIRROR%/}/latest-v24.x"; \
+    NODE_BASE="${NODE_MIRROR%/}/latest-v26.x"; \
     NODE_FILE="$(curl -fsSL "$NODE_BASE/SHASUMS256.txt" \
       | awk -v arch="$NODE_ARCH" '$2 ~ ("node-v[0-9.]+-linux-" arch "\\.tar\\.xz$") {print $2; exit}')"; \
     test -n "$NODE_FILE"; \
@@ -143,6 +143,7 @@ RUN set -eux; \
     tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1; \
     rm /tmp/node.tar.xz; \
     node --version; \
+    node --version | grep -q '^v26\.'; \
     npm --version
 
 # Install npm-distributed workstation tools from the China-friendly registry.

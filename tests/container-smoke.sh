@@ -37,6 +37,9 @@ docker run --rm --entrypoint sh "$image" -lc '
   chrome-devtools-mcp --version
   python3 --version
   jq --version
+  node --version
+  node --version | grep -q "^v26\."
+  npm --version
   pnpm --version
   command -v host
   command -v dig

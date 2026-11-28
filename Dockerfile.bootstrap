@@ -9,12 +9,13 @@ ARG PYTHON_VERSION=3.14.10
 ARG PYTHON_BUILD_STANDALONE_VERSION=${PYTHON_VERSION}+${PYTHON_BUILD_STANDALONE_RELEASE}
 ARG GITNEXUS_VERSION=1.6.13-rc.260
 
-FROM node:24-trixie-slim AS gitnexus
+FROM node:26-trixie-slim AS gitnexus
 ARG GITNEXUS_VERSION
 WORKDIR /opt/gitnexus
 COPY gitnexus/package.json gitnexus/package-lock.json ./
 RUN npm ci --omit=dev --registry=https://registry.npmjs.org \
     && node --version \
+    && node --version | grep -q '^v26\.' \
     && test "$(node -p 'require("./node_modules/gitnexus/package.json").version')" = "$GITNEXUS_VERSION" \
     && target="linux-$(node -p 'process.arch')" \
     && find node_modules -type d \( -name 'linux-*' -o -name 'darwin-*' -o -name 'win32-*' \) \

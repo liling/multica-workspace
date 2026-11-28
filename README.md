@@ -6,7 +6,7 @@ Multica 编程 Agent 工作站，支持 `linux/amd64` 与 `linux/arm64`。项目
 
 ### 1. GitHub Actions：bootstrap 镜像
 
-`Dockerfile.bootstrap` 固定 Multica CLI `0.13.0`、Hermes `v0.23.4` 源码、CPython `3.14.10` install-only 归档，并通过 Node 24 Debian trixie 构建阶段以 npm lockfile 安装 GitNexus `1.6.13-rc.260`。GitNexus 的 Linux amd64/arm64 LadybugDB FTS/VECTOR 扩展和官方 12 项 Skills 随包预置；最终 bootstrap 只接收 GitNexus runtime payload，不带构建 Node/npm 工具链或 npm 缓存。新 bootstrap 标签为：
+`Dockerfile.bootstrap` 固定 Multica CLI `0.13.0`、Hermes `v0.23.4` 源码、CPython `3.14.10` install-only 归档，并通过 Node 26 Debian trixie 构建阶段以 npm lockfile 安装 GitNexus `1.6.13-rc.260`。GitNexus 的 Linux amd64/arm64 LadybugDB FTS/VECTOR 扩展和官方 12 项 Skills 随包预置；最终 bootstrap 只接收 GitNexus runtime payload，不带构建 Node/npm 工具链或 npm 缓存。新 bootstrap 标签为：
 
 ```text
 ghcr.io/liling/multica-workspace-bootstrap:0.13.0
@@ -26,7 +26,7 @@ Multica amd64/arm64 release 压缩包、Hermes commit archive、CPython amd64/ar
 - npm registry：TUNA 没有对应 registry，使用 `https://registry.npmmirror.com`
 - PyPI：`https://pypi.tuna.tsinghua.edu.cn/simple`
 
-截至 2026-11-28，官方 npm `latest` dist-tag 指向 pi `1.7.0` 与 Codex CLI `0.172.0`；Dockerfile 与 Compose 默认值保持一致。最终镜像另含 GitNexus `1.6.13-rc.260`、静态 MCP 服务配置及 `/home/multica/.agents/skills/` 下的 12 项官方 Skills（UID/GID 1000）；Codex 系统配置增补 GitNexus MCP，不变更 Guard hook。Skills 源文件保留在 `/opt/gitnexus/codex-skills/`，构建最终 workspace 时离线复制至运行用户的 `~/.agents/skills/`，不写入任务级 `CODEX_HOME`，不依赖 `/etc/codex/skills/`，不在启动时覆盖用户技能。默认 Compose 不挂载 `~/.agents`；如自行挂载该目录，需将缺失的 Skills 从源目录补齐。Node.js 仍由最终镜像现有 Node 24 安装层提供。
+截至 2026-11-28，官方 npm `latest` dist-tag 指向 pi `1.7.0` 与 Codex CLI `0.172.0`；Dockerfile 与 Compose 默认值保持一致。最终镜像另含 GitNexus `1.6.13-rc.260`、静态 MCP 服务配置及 `/home/multica/.agents/skills/` 下的 12 项官方 Skills（UID/GID 1000）；Codex 系统配置增补 GitNexus MCP，不变更 Guard hook。Skills 源文件保留在 `/opt/gitnexus/codex-skills/`，构建最终 workspace 时离线复制至运行用户的 `~/.agents/skills/`，不写入任务级 `CODEX_HOME`，不依赖 `/etc/codex/skills/`，不在启动时覆盖用户技能。默认 Compose 不挂载 `~/.agents`；如自行挂载该目录，需将缺失的 Skills 从源目录补齐。Node.js 仍由最终镜像Node 26 安装层提供（TUNA `latest-v26.x`）。
 
 境外资源清单：Multica `v0.13.0` 官方 release（双架构 tarball，无可用国内官方镜像）、Hermes `v0.23.4` commit 归档（无国内镜像，且 tag→commit 固定需原始 Git 归档）、python-build-standalone `20261124` CPython `3.14.10` install_only 压缩包，以及 GitNexus `1.6.13-rc.260` npm 包/传递依赖和 LadybugDB `0.22.0` 的 amd64/arm64 FTS/VECTOR 扩展；这些仅在 bootstrap 构建阶段获取，npm 依赖由 lockfile integrity 固定。Debian、Node、PyPI 均走国内镜像。镜像内预置的 FTS 与 VECTOR 数据库扩展可离线加载；这不包含本地 embedding runtime/model，语义向量生成仍需单独配置外部 embedding 服务或安装 embedding runtime。
 
