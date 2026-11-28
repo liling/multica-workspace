@@ -55,11 +55,6 @@ class AppServer:
 
 def main() -> None:
     home = Path(tempfile.mkdtemp(prefix=".codex-appserver-smoke-", dir=Path.home()))
-    (home / "skills/gitnexus-cli").mkdir(parents=True)
-    (home / "skills/gitnexus-cli/SKILL.md").write_text(
-        "---\nname: gitnexus-cli\ndescription: User override smoke fixture.\n---\n\nUser skill stays.\n",
-        encoding="utf-8",
-    )
     try:
       with tempfile.TemporaryDirectory(prefix="codex-gitnexus-smoke-") as directory:
         repo = Path(directory)
@@ -77,15 +72,17 @@ def main() -> None:
             skills = app.request("skills/list", {"cwds": [str(repo)], "forceReload": True})
             skill_rows = [skill for group in skills.get("data", []) for skill in group.get("skills", [])]
             gitnexus_skills = [skill for skill in skill_rows if skill.get("name", "").startswith("gitnexus-")]
-            admin_skills = [skill for skill in gitnexus_skills if skill.get("scope") == "admin"]
-            assert len(admin_skills) == 12, \
-                f"Codex discovered {len(admin_skills)}/12 admin GitNexus skills: " \
-                f"{[(skill.get('name'), skill.get('scope')) for skill in gitnexus_skills]!r}"
-            assert any(skill.get("name") == "gitnexus-exploring" and skill.get("scope") == "admin"
-                       for skill in gitnexus_skills), f"Codex missed the admin skill root: {skills!r}"
-            assert any(skill.get("name") == "gitnexus-cli" and skill.get("scope") == "user"
-                       and "User override smoke fixture" in skill.get("description", "")
-                       for skill in skill_rows), f"Codex did not select the user skill collision: {skills!r}"
+            skill_root = Path.home() / ".agents" / "skills"
+            expected = {p.parent.name for p in skill_root.glob("gitnexus-*/SKILL.md")}
+            assert len(expected) == 12, f"Expected 12 installed skills: {expected!r}"
+            discovered = {
+                skill["name"] for skill in gitnexus_skills
+                if skill.get("path") and Path(skill["path"]).parent.parent == skill_root
+            }
+            assert discovered == expected, (
+                f"Codex did not discover all HOME/.agents/skills GitNexus skills: "
+                f"missing={expected - discovered}, rows={gitnexus_skills!r}"
+            )
 
             statuses = app.request("mcpServerStatus/list", {})
             server_rows = statuses.get("data", [])

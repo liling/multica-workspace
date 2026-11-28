@@ -78,7 +78,6 @@ RUN set -eux; \
 FROM ${BASE_IMAGE}
 ARG GITNEXUS_VERSION
 COPY --from=gitnexus /opt/gitnexus /opt/gitnexus
-COPY --from=gitnexus /opt/gitnexus/codex-skills/ /etc/codex/skills/
 RUN printf '%s\n' '#!/bin/sh' 'exec node /opt/gitnexus/node_modules/gitnexus/dist/cli/index.js "$@"' \
       > /usr/local/bin/gitnexus \
     && chmod 0755 /usr/local/bin/gitnexus \

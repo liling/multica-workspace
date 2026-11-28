@@ -52,7 +52,9 @@ docker run --rm --entrypoint sh "$image" -lc '
   test -r /etc/codex/config.toml
   test -r /etc/codex/hooks/guard-vnext/observe_stop.py
   test -r /etc/codex/hooks/guard-vnext/guard_vnext.py
-  test -r /etc/codex/skills/gitnexus-cli/SKILL.md
+  test -r "$HOME/.agents/skills/gitnexus-cli/SKILL.md"
+  test "$(find "$HOME/.agents/skills" -mindepth 2 -maxdepth 2 -name SKILL.md | wc -l)" -eq 12
+  test "$(stat -c "%u:%g" "$HOME/.agents/skills/gitnexus-cli/SKILL.md")" = 1000:1000
   doctor=$(gitnexus doctor 2>&1)
   printf "%s\n" "$doctor" | grep -Fq "Full-text search: available"
   printf "%s\n" "$doctor" | grep -Fq "VECTOR extension: available"

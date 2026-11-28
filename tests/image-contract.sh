@@ -45,6 +45,13 @@ grep -Fq 'gitnexus/package-lock.json' "$bootstrap"
 grep -Fq 'vendor/lbug-fts/prebuilds/$target/libfts.lbug_extension' "$bootstrap"
 grep -Fq 'vendor/lbug-vector/prebuilds/$target/libvector.lbug_extension' "$bootstrap"
 grep -Fq 'find /opt/gitnexus/codex-skills -mindepth 2 -maxdepth 2 -name SKILL.md | wc -l' "$bootstrap"
+if grep -Fq '/etc/codex/skills/' "$bootstrap"; then
+  echo 'GitNexus skills must not be installed in the admin-only path' >&2
+  exit 1
+fi
+grep -Fq 'cp -R /opt/gitnexus/codex-skills/. /home/multica/.agents/skills/' "$dockerfile"
+grep -Fq 'test -r "$HOME/.agents/skills/gitnexus-cli/SKILL.md"' "$dockerfile"
+grep -Fq 'Path.home() / ".agents" / "skills"' "$root/tests/codex-app-server-smoke.py"
 [[ "$(sed -n 's/^ARG BOOTSTRAP_IMAGE=.*://p' "$dockerfile")" == "$bootstrap_version" ]]
 [[ "$(sed -n 's/.*multica-workspace-bootstrap:\([^}]*\)}$/\1/p' "$compose")" == "$bootstrap_version" ]]
 [[ "$(sed -n 's/^BOOTSTRAP_IMAGE=.*://p' "$root/.env.example")" == "$bootstrap_version" ]]

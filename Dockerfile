@@ -174,6 +174,12 @@ RUN groupadd --gid 1000 multica \
     && chmod 0440 /etc/sudoers.d/multica \
     && visudo -cf /etc/sudoers.d/multica
 
+# Multica + Codex discovers user skills under HOME/.agents/skills.
+# Copy the pinned offline payload as the runtime user; do not install into CODEX_HOME.
+RUN set -eux; \
+    install -d -o 1000 -g 1000 -m 0755 /home/multica/.agents /home/multica/.agents/skills; \
+    su -s /bin/bash multica -c 'cp -R /opt/gitnexus/codex-skills/. /home/multica/.agents/skills/'
+
 # Validate the complete runtime contract. Multica comes from the bootstrap image;
 # every other tool above comes from TUNA/npmmirror-backed server-side installation.
 RUN set -eux; \
@@ -186,8 +192,8 @@ RUN set -eux; \
       printf "%s\n" "checking system Codex config readability"; test -r /etc/codex/config.toml; \
       printf "%s\n" "checking Guard hook readability"; test -r /etc/codex/hooks/guard-vnext/observe_stop.py; \
       printf "%s\n" "checking GitNexus Skill directory traversal and file readability"; \
-      test -x /etc/codex/skills && test -x /etc/codex/skills/gitnexus-cli; \
-      test -r /etc/codex/skills/gitnexus-cli/SKILL.md; \
+      test -x "$HOME/.agents/skills" && test -x "$HOME/.agents/skills/gitnexus-cli"; \
+      test -r "$HOME/.agents/skills/gitnexus-cli/SKILL.md"; \
       printf "%s\n" "checking non-root UID"; test "$(id -u)" = 1000'; \
     test "$(stat -c %a:%u:%g /home/multica/.ssh)" = 700:1000:1000; \
     test "$(stat -c %a:%u:%g /run/multica-workspace)" = 755:1000:1000
