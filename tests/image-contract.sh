@@ -124,6 +124,8 @@ grep -Fq 'chromium --version' "$dockerfile"
 # Guard is included without a GitHub fetch in the server-side build.
 grep -Fq 'COPY --chmod=0644 guard-vnext/*.py /etc/codex/hooks/guard-vnext/' "$dockerfile"
 grep -Fq 'COPY --chmod=0644 guard-vnext/codex-system.toml /etc/codex/config.toml' "$dockerfile"
+grep -Fq 'install -d -o 0 -g 0 -m 0755 /etc/codex /etc/codex/hooks /etc/codex/hooks/guard-vnext' "$dockerfile"
+grep -Fq 'test -x /etc/codex && test -x /etc/codex/hooks && test -x /etc/codex/hooks/guard-vnext' "$dockerfile"
 
 if [[ $(id -u) -eq 0 ]]; then
   echo 'Run this suite as an unprivileged user to verify supervisor UID behavior.' >&2

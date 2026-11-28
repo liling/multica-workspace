@@ -160,6 +160,10 @@ RUN set -eux; \
 COPY --chmod=0644 guard-vnext/*.py /etc/codex/hooks/guard-vnext/
 COPY --chmod=0644 guard-vnext/codex-system.toml /etc/codex/config.toml
 RUN set -eux; \
+    install -d -o 0 -g 0 -m 0755 /etc/codex /etc/codex/hooks /etc/codex/hooks/guard-vnext; \
+    for dir in /etc/codex /etc/codex/hooks /etc/codex/hooks/guard-vnext; do \
+      test "$(stat -c %a:%u:%g "$dir")" = 755:0:0; \
+    done; \
     PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/etc/codex/hooks/guard-vnext \
       python3 -c 'import guard_vnext, observe_stop; assert guard_vnext.MAX_BLOCKS == 3'; \
     python3 -c 'import pathlib,tomllib; c=tomllib.loads(pathlib.Path("/etc/codex/config.toml").read_text()); h=c["hooks"]["Stop"][0]["hooks"][0]; m=c["mcp_servers"]["gitnexus"]; assert h["command"] == "python3 /etc/codex/hooks/guard-vnext/observe_stop.py" and h["timeout"] == 8; assert m["command"] == "/usr/local/bin/gitnexus" and m["args"] == ["mcp"]'; \
@@ -190,7 +194,10 @@ RUN set -eux; \
       fc-match "Noto Sans CJK SC" | grep -qi "NotoSansCJK"; \
       command -v host; command -v dig; command -v nslookup; command -v ping; command -v wget; \
       command -v ip; command -v ss; command -v nc; command -v traceroute; \
-      printf "%s\n" "checking system Codex config readability"; test -r /etc/codex/config.toml; \
+      printf "%s\n" "checking system Codex config readability"; \
+      stat -c "%a:%u:%g %n" /etc/codex /etc/codex/hooks /etc/codex/hooks/guard-vnext /etc/codex/config.toml; \
+      test -x /etc/codex && test -x /etc/codex/hooks && test -x /etc/codex/hooks/guard-vnext; \
+      test -r /etc/codex/config.toml; \
       printf "%s\n" "checking Guard hook readability"; test -r /etc/codex/hooks/guard-vnext/observe_stop.py; \
       printf "%s\n" "checking GitNexus Skill directory traversal and file readability"; \
       test -x "$HOME/.agents/skills" && test -x "$HOME/.agents/skills/gitnexus-cli"; \

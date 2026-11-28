@@ -52,6 +52,10 @@ docker run --rm --entrypoint sh "$image" -lc '
   command -v traceroute
   test "$(id -u)" = 1000
   test "$(sudo -n id -u)" = 0
+  for dir in /etc/codex /etc/codex/hooks /etc/codex/hooks/guard-vnext; do
+    test -x "$dir"
+    test "$(stat -c "%a:%u:%g" "$dir")" = 755:0:0
+  done
   test -r /etc/codex/config.toml
   test -r /etc/codex/hooks/guard-vnext/observe_stop.py
   test -r /etc/codex/hooks/guard-vnext/guard_vnext.py
