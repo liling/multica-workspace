@@ -27,7 +27,7 @@ grep -Fq 'PYTHON_BUILD_STANDALONE_RELEASE=20261124' "$bootstrap"
 grep -Fq 'bfa2f9fe1691f14a98c37e206641058ad7116db117ac924fdcab744987107ad8' "$bootstrap"
 grep -Fq '4a5d38d83b7cab3b1ee53b9fe398ba5bf43d737acca4f7bc06b9deb6ac0e7405' "$bootstrap"
 
-# The image tag is exactly the Multica CLI version; component pins stay in sync independently.
+# Publish the CLI version and latest; component pins stay in sync independently.
 bootstrap_version=$(sed -n 's/^ARG MULTICA_VERSION=v//p' "$bootstrap")
 workflow_version=$(sed -n 's/^  MULTICA_VERSION: //p' "$root/.github/workflows/docker-build.yml")
 [[ -n "$bootstrap_version" && "$bootstrap_version" == "$workflow_version" ]]
@@ -56,8 +56,11 @@ grep -Fq 'Path.home() / ".agents" / "skills"' "$root/tests/codex-app-server-smok
 [[ "$(sed -n 's/.*multica-workspace-bootstrap:\([^}]*\)}$/\1/p' "$compose")" == "$bootstrap_version" ]]
 [[ "$(sed -n 's/^BOOTSTRAP_IMAGE=.*://p' "$root/.env.example")" == "$bootstrap_version" ]]
 workflow="$root/.github/workflows/docker-build.yml"
-[[ "$(grep -Fc 'multica-workspace-bootstrap:${{ env.MULTICA_VERSION }}' "$workflow")" -eq 2 ]]
-! grep -F 'multica-workspace-bootstrap:${{ env.MULTICA_VERSION }}' "$workflow" | grep -Eq '\}\}[^[:space:]]'
+grep -Fxq '            ghcr.io/${{ github.repository_owner }}/multica-workspace-bootstrap:${{ env.MULTICA_VERSION }}' "$workflow"
+grep -Fxq '            ghcr.io/${{ github.repository_owner }}/multica-workspace-bootstrap:latest' "$workflow"
+grep -Fq 'test "$version_digest" = "$latest_digest"' "$workflow"
+grep -Fq "exclude-tags: '^(latest|[0-9]+\.[0-9]+\.[0-9]+)$'" "$root/.github/workflows/cleanup-bootstrap.yml"
+if grep -F 'multica-workspace-bootstrap:${{ env.MULTICA_VERSION }}' "$workflow" | grep -Eq '\}\}-'; then exit 1; fi
 grep -Fq 'mcp_servers.gitnexus' "$root/guard-vnext/codex-system.toml"
 grep -Fq 'args = ["mcp"]' "$root/guard-vnext/codex-system.toml"
 grep -Fq 'ENV GITNEXUS_LBUG_EXTENSION_INSTALL=load-only' "$dockerfile"
@@ -97,7 +100,7 @@ requirements_check=$(grep -n 'unexpected external package source in Linux ACP re
 sync_line=$(grep -n 'uv pip sync --require-hashes' "$dockerfile" | cut -d: -f1)
 [[ "$requirements_check" -lt "$sync_line" ]]
 ! grep -Fq 'HERMES_IMAGE=' "$root/.github/workflows/docker-build.yml"
-grep -Fq 'push: ${{ github.event_name != '\''pull_request'\'' }}' "$root/.github/workflows/docker-build.yml"
+grep -Fq "push: \${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}" "$workflow"
 
 # Compose builds the final image locally instead of pulling the old monolithic image.
 grep -Fq 'dockerfile: Dockerfile' "$compose"

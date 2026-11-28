@@ -12,7 +12,7 @@ Multica 编程 Agent 工作站，支持 `linux/amd64` 与 `linux/arm64`。项目
 ghcr.io/liling/multica-workspace-bootstrap:0.13.0
 ```
 
-Multica amd64/arm64 release 压缩包、Hermes commit archive、CPython amd64/arm64 `install_only` 压缩包均在 bootstrap 构建时校验 SHA-256；GitNexus npm 及传递依赖用提交的 lockfile `integrity` 固定。GitNexus npm 包、LadybugDB 对应架构的 FTS/VECTOR 扩展也仅在 bootstrap 构建阶段获取并预置，workspace 运行时按 `load-only` 从镜像加载，不访问 npm 或扩展源。镜像标签仅表示 Multica CLI 版本（不加 `v` 或其他组件后缀）；同一 CLI 版本的 Hermes、GitNexus 等更新会重新发布并覆盖该版本标签，其他历史标签保留。各组件仍独立锁定版本；服务器只拉取 bootstrap 镜像，不访问 GitHub、npm 或 Ladybug 扩展源。
+Multica amd64/arm64 release 压缩包、Hermes commit archive、CPython amd64/arm64 `install_only` 压缩包均在 bootstrap 构建时校验 SHA-256；GitNexus npm 及传递依赖用提交的 lockfile `integrity` 固定。GitNexus npm 包、LadybugDB 对应架构的 FTS/VECTOR 扩展也仅在 bootstrap 构建阶段获取并预置，workspace 运行时按 `load-only` 从镜像加载，不访问 npm 或扩展源。版本标签仅表示 Multica CLI 版本（不加 `v` 或其他组件后缀）；每次 main 分支发布同时更新 `latest`，并检查它与版本标签指向同一多架构 manifest digest。PR 和非 main 手动构建不发布；部署默认仍使用 CLI 版本标签。同一 CLI 版本的 Hermes、GitNexus 等更新会重新发布并覆盖该版本标签，其他历史标签保留。各组件仍独立锁定版本；服务器只拉取 bootstrap 镜像，不访问 GitHub、npm 或 Ladybug 扩展源。
 
 ### 2. 服务器：workspace 镜像
 
@@ -165,4 +165,4 @@ bash tests/container-smoke.sh multica-workspace:local
 
 在仓库 [Actions → Cleanup Bootstrap Images](https://github.com/liling/multica-workspace/actions/workflows/cleanup-bootstrap.yml) 中手动运行，分支选 `main`。默认 `preview` 仅输出候选清单，不删除；确认没有部署使用旧标签或候选 digest 后，再运行并选择 `delete`。也可使用 `gh workflow run cleanup-bootstrap.yml --ref main -f mode=preview`，查看结果后改为 `mode=delete`。
 
-仅处理 `liling/multica-workspace-bootstrap`：保留全部纯 CLI 版本标签（如 `0.13.0`），仅清理超过一天的旧 `*-hermes-*` 版本及不再被引用的无标签镜像，在符合年龄条件的无标签候选中额外保留最新两个。使用固定 commit 的 manifest-aware cleanup action 保护保留镜像引用的 AMD64、ARM64 子 manifest 和关联 attestations；不主动删除损坏或部分缺失的 tagged image。清理与本仓库发布共用并发组，不同时执行；不要在清理期间从其他渠道推送该包。工作流不设定时任务，不自动删除。若返回 403，请在包的 Settings → Manage Actions access 确认本仓库有 Admin 权限。旧 digest 被删除后不能保证继续用于回滚，请提前保留最终镜像或必要的独立版本标签。
+仅处理 `liling/multica-workspace-bootstrap`：保留 `latest` 和全部纯 CLI 版本标签（如 `0.13.0`），仅清理超过一天的旧 `*-hermes-*` 版本及不再被引用的无标签镜像，在符合年龄条件的无标签候选中额外保留最新两个。使用固定 commit 的 manifest-aware cleanup action 保护保留镜像引用的 AMD64、ARM64 子 manifest 和关联 attestations；不主动删除损坏或部分缺失的 tagged image。清理与本仓库发布共用并发组，不同时执行；不要在清理期间从其他渠道推送该包。工作流不设定时任务，不自动删除。若返回 403，请在包的 Settings → Manage Actions access 确认本仓库有 Admin 权限。旧 digest 被删除后不能保证继续用于回滚，请提前保留最终镜像或必要的独立版本标签。
